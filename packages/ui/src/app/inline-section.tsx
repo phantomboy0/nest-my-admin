@@ -1,5 +1,5 @@
 import { Fragment, useId, useRef, useState, type DragEvent, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, GripVertical, Plus, Trash2, TriangleAlert } from 'lucide-react';
+import { ArrowDown, ArrowUp, GripVertical, Info, Plus, Trash2, TriangleAlert } from 'lucide-react';
 import { Link } from 'react-router';
 import type { FieldSchema, FormLayoutInline, ResourceSchema } from '@nest-my-admin/core/contract';
 import { FieldInput } from '@/app/field-input';
@@ -253,6 +253,12 @@ export function InlineSection({ inline, child, rows, onChange, readOnly, errors,
                 {fields.map((field) => (
                   <th key={field.name} scope="col" className="px-3.5 py-2.5 text-start font-medium whitespace-nowrap">
                     {field.label}
+                    {field.help && (
+                      // The column's help, once: under every row it repeated the same lines and pushed the rows apart.
+                      <span title={field.help} className="ms-1 inline-flex align-middle text-muted-foreground/80">
+                        <Info className="size-3.5" aria-hidden />
+                      </span>
+                    )}
                     {child.form.requiredOnCreate.includes(field.name) && rows.some((row) => row.id === undefined) && (
                       <span aria-hidden className="text-destructive">
                         *

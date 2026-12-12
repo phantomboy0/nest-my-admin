@@ -73,7 +73,8 @@ export function FieldInput({ resource, field, value, required, errors, constrain
   );
   const label = <Label htmlFor={id} className={hideLabel ? 'sr-only' : undefined}>{labelText}</Label>;
   const help = field.help ? (
-    <p id={helpId} className="text-sm text-muted-foreground">
+    // In a table cell (`hideLabel`) the column header shows the help once; each row keeps it for screen readers only.
+    <p id={helpId} className={hideLabel ? 'sr-only' : 'text-sm text-muted-foreground'}>
       {field.help}
     </p>
   ) : null;
