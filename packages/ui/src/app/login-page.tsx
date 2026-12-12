@@ -59,7 +59,7 @@ export function LoginPage() {
     } catch (failure) {
       if (failure instanceof ApiError && failure.body.code === 'TWO_FACTOR_REQUIRED') {
         // The first answer only asks for the code; later ones say it was wrong.
-        setError(step === 'otp' ? failure.message : null);
+        setError(step === 'otp' ? t('auth.wrongCode') : null);
         setStep('otp');
         setOtp('');
         return;
@@ -67,7 +67,14 @@ export function LoginPage() {
       setStep('password');
       setOtp('');
       setPassword('');
-      setError(failure instanceof ApiError && (failure.status === 401 || failure.status === 429 || failure.status === 404) ? failure.message : t('auth.failed'));
+      // The adapter's reasons are in the server's language; the page says them in the reader's own (a 404, no sign-in at all, keeps the adapter's words).
+      setError(
+        !(failure instanceof ApiError) ? t('auth.failed')
+        : failure.status === 401 ? t('auth.wrong')
+        : failure.status === 429 ? t('auth.tooMany')
+        : failure.status === 404 ? failure.message
+        : t('auth.failed'),
+      );
     } finally {
       setPending(false);
     }
