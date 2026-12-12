@@ -40,6 +40,9 @@ export function DateInput(props: DateInputProps) {
   return <CalendarInput {...props} system={calendarSystem(calendar)} />;
 }
 
+/** Nowruz 1404: the placeholder's example day. */
+const EXAMPLE_DAY = '2025-03-21';
+
 function CalendarInput({ id, value, onChange, label, live, className, system, ...rest }: DateInputProps & { system: CalendarSystem }) {
   const { t, digits } = useLocale();
   const shown = (iso: string) => (ISO.test(iso) ? formatNumberText(system.format(iso)) : iso);
@@ -81,7 +84,9 @@ function CalendarInput({ id, value, onChange, label, live, className, system, ..
         id={id}
         dir="ltr"
         inputMode="numeric"
-        placeholder={t('date.placeholder')}
+        // An example in the reader's calendar and digits («۱۴۰۴/۰۱/۰۱»), not a Latin «yyyy/mm/dd» on a Persian form. A fixed
+        // day, not today, so the field reads the same every day (and screenshot baselines hold).
+        placeholder={t('date.placeholder', { example: shown(EXAMPLE_DAY) })}
         value={text}
         {...rest}
         onChange={(event) => {
