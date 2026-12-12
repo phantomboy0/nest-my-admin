@@ -490,6 +490,8 @@ export const fa: Messages = {
   'dashboard.failed': 'این ویجت بارگذاری نشد.',
   'dashboard.retry': 'تلاش دوباره',
   'dashboard.viewAll': 'مشاهده همه',
+  'dashboard.noData': 'هنوز چیزی در این بازه نیست',
+  'dashboard.noRows': 'هنوز موردی نیست',
   'dashboard.thisPeriod': 'این دوره',
   'dashboard.previousPeriod': 'دوره قبل',
   'stepper.since': 'از {time}',

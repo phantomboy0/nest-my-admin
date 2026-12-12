@@ -11,6 +11,8 @@ export function ChartWidget({ title, data }: { title: string; data: ChartWidgetD
   const geometry = chartGeometry(data, WIDTH, HEIGHT);
   // Up to six labels under the chart, evenly picked.
   const step = Math.max(1, Math.ceil(data.labels.length / 6));
+  // A flat line at zero reads as a broken chart: say plainly that nothing happened in the period.
+  const empty = data.series.every((series) => series.values.every((value) => value === 0));
   return (
     <div className="flex flex-col gap-3.5 p-5">
       <div className="flex flex-wrap items-start gap-3">
@@ -28,35 +30,38 @@ export function ChartWidget({ title, data }: { title: string; data: ChartWidgetD
         </div>
       </div>
       {/* Time runs with the reading direction: mirrored in RTL, like the labels under it. */}
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" role="img" aria-label={title} className="h-[230px] w-full overflow-visible rtl:-scale-x-100">
-        <g className="stroke-border">
-          {geometry.gridlines.map((line) => (
-            <path key={line.y} d={`M0 ${line.y}H${WIDTH}`} vectorEffect="non-scaling-stroke" />
-          ))}
-        </g>
-        {geometry.series.map((series, index) =>
-          data.kind === 'bar' && !series.dashed ? (
-            <g key={series.label} className="fill-primary">
-              {series.bars.map((bar, bar_index) => (
-                <rect key={bar_index} x={bar.x} y={bar.y} width={bar.width} height={bar.height} rx={3} />
-              ))}
-            </g>
-          ) : (
-            <g key={series.label}>
-            {/* The current period's line has its area shaded, as drawn. */}
-            {!series.dashed && index === 0 && <path d={`${series.path} L${WIDTH} ${HEIGHT} L0 ${HEIGHT} Z`} className="fill-primary/10" />}
-            <path
-              d={series.path}
-              fill="none"
-              vectorEffect="non-scaling-stroke"
-              strokeWidth={series.dashed ? 2 : 2.5}
-              strokeDasharray={series.dashed ? '5 5' : undefined}
-              className={series.dashed || index > 0 ? 'stroke-muted-foreground' : 'stroke-primary'}
-            />
-            </g>
-          ),
-        )}
-      </svg>
+      <div className="relative">
+        {empty && <p className="absolute inset-0 z-10 flex items-center justify-center text-[13px] text-muted-foreground">{t('dashboard.noData')}</p>}
+        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" role="img" aria-label={title} className="h-[230px] w-full overflow-visible rtl:-scale-x-100">
+          <g className="stroke-border">
+            {geometry.gridlines.map((line) => (
+              <path key={line.y} d={`M0 ${line.y}H${WIDTH}`} vectorEffect="non-scaling-stroke" />
+            ))}
+          </g>
+          {geometry.series.map((series, index) =>
+            data.kind === 'bar' && !series.dashed ? (
+              <g key={series.label} className="fill-primary">
+                {series.bars.map((bar, bar_index) => (
+                  <rect key={bar_index} x={bar.x} y={bar.y} width={bar.width} height={bar.height} rx={3} />
+                ))}
+              </g>
+            ) : (
+              <g key={series.label}>
+              {/* The current period's line has its area shaded, as drawn. */}
+              {!series.dashed && index === 0 && <path d={`${series.path} L${WIDTH} ${HEIGHT} L0 ${HEIGHT} Z`} className="fill-primary/10" />}
+              <path
+                d={series.path}
+                fill="none"
+                vectorEffect="non-scaling-stroke"
+                strokeWidth={series.dashed ? 2 : 2.5}
+                strokeDasharray={series.dashed ? '5 5' : undefined}
+                className={series.dashed || index > 0 ? 'stroke-muted-foreground' : 'stroke-primary'}
+              />
+              </g>
+            ),
+          )}
+        </svg>
+      </div>
       <div aria-hidden className="flex justify-between text-[11.5px] text-muted-foreground">
         {data.labels.filter((_, index) => index % step === 0).map((label) => (
           <span key={label}>{label}</span>

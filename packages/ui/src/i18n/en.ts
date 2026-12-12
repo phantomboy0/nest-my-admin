@@ -488,6 +488,8 @@ export const en = {
   'dashboard.failed': 'This widget could not load.',
   'dashboard.retry': 'Try again',
   'dashboard.viewAll': 'View all',
+  'dashboard.noData': 'Nothing in this period yet',
+  'dashboard.noRows': 'Nothing here yet',
   'dashboard.thisPeriod': 'This period',
   'dashboard.previousPeriod': 'Previous period',
   'stepper.since': 'since {time}',

@@ -19,33 +19,38 @@ export function TableWidget({ title, data }: { title: string; data: TableWidgetD
           </Link>
         )}
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-[13px]">
-          <thead className="bg-[color-mix(in_oklab,var(--muted)_50%,transparent)] text-[12.5px] text-muted-foreground">
-            <tr>
-              {data.columns.map((column) => (
-                <th key={column.key} className="px-3.5 py-2.5 text-start font-medium whitespace-nowrap">
-                  {column.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {data.rows.map((row, index) => (
-              <tr key={index} className="border-t">
-                {data.columns.map((column) => {
-                  const value = row[column.key];
-                  return (
-                    <td key={column.key} className="px-3.5 py-2.5 whitespace-nowrap">
-                      {value !== null && typeof value === 'object' ? <Badge tone={value.tone}>{value.label}</Badge> : typeof value === 'number' ? formatNumber(value) : formatNumberText(String(value ?? ''))}
-                    </td>
-                  );
-                })}
+      {data.rows.length === 0 ? (
+        // Headers over no rows look like a page that failed to load.
+        <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">{t('dashboard.noRows')}</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-[13px]">
+            <thead className="bg-[color-mix(in_oklab,var(--muted)_50%,transparent)] text-[12.5px] text-muted-foreground">
+              <tr>
+                {data.columns.map((column) => (
+                  <th key={column.key} className="px-3.5 py-2.5 text-start font-medium whitespace-nowrap">
+                    {column.label}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {data.rows.map((row, index) => (
+                <tr key={index} className="border-t">
+                  {data.columns.map((column) => {
+                    const value = row[column.key];
+                    return (
+                      <td key={column.key} className="px-3.5 py-2.5 whitespace-nowrap">
+                        {value !== null && typeof value === 'object' ? <Badge tone={value.tone}>{value.label}</Badge> : typeof value === 'number' ? formatNumber(value) : formatNumberText(String(value ?? ''))}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
