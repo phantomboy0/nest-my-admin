@@ -18,6 +18,9 @@ interface ComputedCellProps {
   compact?: boolean;
 }
 
+/** Hebrew, Arabic and Persian letters (with their presentation forms). */
+const RTL_SCRIPT = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+
 /**
  * A computed list cell (spec §5.4): a 40×40 image (a placeholder when empty), a title over a muted mono subline, money
  * with its unit and the struck earlier price, a status badge, a muted count, or a switch that writes its enum field.
@@ -37,9 +40,10 @@ export function ComputedCell({ schema, name, column, item, compact = false }: Co
         <span className="flex min-w-0 flex-col leading-[1.45]">
           <span className={cn('truncate font-semibold', compact ? 'text-[14.5px]' : 'text-[13.5px]')}>{model.text}</span>
           {model.subline && (
-            // The line follows the page's direction; the SKU itself reads left to right.
-            <span className="truncate text-start font-mono text-[11.5px] text-muted-foreground">
-              <bdi dir="ltr">{model.subline}</bdi>
+            // The line follows the page's direction; a code (a SKU) reads left to right in mono. Words in a right-to-left
+            // script (a variant's name, «دونفره») keep the page's font and flow: a mono font breaks their joined letters.
+            <span className={cn('truncate text-start text-[11.5px] text-muted-foreground', !RTL_SCRIPT.test(model.subline) && 'font-mono')}>
+              {RTL_SCRIPT.test(model.subline) ? <bdi>{model.subline}</bdi> : <bdi dir="ltr">{model.subline}</bdi>}
             </span>
           )}
         </span>
