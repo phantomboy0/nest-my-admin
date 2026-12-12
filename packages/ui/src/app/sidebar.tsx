@@ -151,6 +151,8 @@ function TopLink({ to, label, icon: Icon, rail, large, end, external, count }: {
 
 /** A count in the sidebar (the design's «۱۸»); an estimate reads «~». */
 function CountPill({ count, strong }: { count: { count: number; estimate: boolean }; strong?: boolean }) {
+  // Nothing waiting is nothing to say: a «0» on every item is noise that hides the counts that matter.
+  if (count.count === 0 && !count.estimate) return null;
   return (
     <span className={cn('inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px]', strong ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground')}>
       {count.estimate ? '~' : ''}
