@@ -92,6 +92,23 @@ describe('toErrorResponse', () => {
     }
   });
 
+  test('Postgres 18+ answers a RESTRICT key with 23001: 409, and never a missing record', () => {
+    const restricted = dbError({
+      code: '23001',
+      constraint: 'FK_1',
+      message: 'update or delete on table "widget" violates RESTRICT setting of foreign key constraint "FK_1" on table "gadget"',
+      detail: 'Key (id)=(1) is referenced from table "gadget".',
+    });
+    expect(toErrorResponse(restricted, 'c', logger(), { deleting: true })).toEqual({
+      status: 409,
+      body: { code: 'CONFLICT', message: 'Other records still refer to this record', correlationId: 'c' },
+    });
+    expect(toErrorResponse(restricted, 'c', logger())).toEqual({
+      status: 409,
+      body: { code: 'CONFLICT', message: 'The change conflicts with related records', correlationId: 'c' },
+    });
+  });
+
   test('a foreign key pointing at a missing record is 422 on that field', () => {
     const names = dbNames({ widget_id: 'widgetId' }, { FK_8a2f: ['widgetId'] });
     const expected: ErrorResponse = {
