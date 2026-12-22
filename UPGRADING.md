@@ -2,6 +2,10 @@
 
 Newest first. Upgrade all packages together (`nest-my-admin`, or every `@nest-my-admin/*` at one version).
 
+## Upgrading to 0.10.11
+
+Nothing to change. Fixed: on Postgres 18 and later, a delete that an `ON DELETE RESTRICT` foreign key refuses is a 409 «Other records still refer to this record». Before, it was an internal error (500) (#13).
+
 ## Upgrading to 0.10.10
 
 Nothing to change, unless you override the UI key `date.placeholder` with `translate` (`ui.date.placeholder`): it now takes `{example}`, an example day in the field's calendar and digits. UI changes:
