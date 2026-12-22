@@ -104,7 +104,11 @@ interface DriverError {
 }
 
 const MYSQL_FK_MISSING_PARENT = new Set(['ER_NO_REFERENCED_ROW', 'ER_NO_REFERENCED_ROW_2']);
-const MYSQL_FK_REFERENCED = new Set(['ER_ROW_IS_REFERENCED', 'ER_ROW_IS_REFERENCED_2']);
+/**
+ * The record is still referenced, whatever the request: MySQL's codes, and Postgres 18+'s `restrict_violation` for an
+ * `ON DELETE/UPDATE RESTRICT` key (17 and older answer 23503, as every version does for `NO ACTION`).
+ */
+const FK_REFERENCED = new Set(['ER_ROW_IS_REFERENCED', 'ER_ROW_IS_REFERENCED_2', '23001']);
 const MYSQL_NOT_NULL = new Set(['ER_BAD_NULL_ERROR', 'ER_NO_DEFAULT_FOR_FIELD']);
 const MYSQL_INVALID_VALUE = new Set([
   'ER_WARN_DATA_OUT_OF_RANGE', 'ER_TRUNCATED_WRONG_VALUE', 'ER_TRUNCATED_WRONG_VALUE_FOR_FIELD', 'ER_DATA_TOO_LONG',
@@ -118,10 +122,10 @@ function constraintError(error: QueryFailedError, context: ErrorContext): { stat
   const onFields = (message: string) => fieldErrors(driver, text, context.dbNames, message);
 
   const sqliteForeignKey = /FOREIGN KEY constraint failed/i.test(text);
-  if (code === '23503' || MYSQL_FK_MISSING_PARENT.has(code) || MYSQL_FK_REFERENCED.has(code) || sqliteForeignKey) {
-    // MySQL's code says which side failed. Postgres (one SQLSTATE for both, messages translated by lc_messages) and
-    // SQLite do not: a request that is not a delete wrote the referencing row, so its parent is missing.
-    const missingParent = MYSQL_FK_MISSING_PARENT.has(code) || (!MYSQL_FK_REFERENCED.has(code) && !context.deleting);
+  if (code === '23503' || MYSQL_FK_MISSING_PARENT.has(code) || FK_REFERENCED.has(code) || sqliteForeignKey) {
+    // MySQL's codes and Postgres's 23001 say which side failed. Postgres's 23503 (one SQLSTATE for both, messages
+    // translated by lc_messages) and SQLite do not: a request that is not a delete wrote the referencing row, so its parent is missing.
+    const missingParent = MYSQL_FK_MISSING_PARENT.has(code) || (!FK_REFERENCED.has(code) && !context.deleting);
     if (missingParent) {
       return { status: 422, body: { code: 'VALIDATION', message: 'A related record does not exist', ...onFields('does not exist') } };
     }
