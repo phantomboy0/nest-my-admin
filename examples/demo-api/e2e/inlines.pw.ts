@@ -110,3 +110,28 @@ test('a cancelled order offers no Add for lines, and its lines are read-only (0.
   await expect(section(page).getByRole('button', { name: 'Add Lines' })).toHaveCount(0);
   await expect(cell(row(page, 0), 'Qty')).toHaveCount(0);
 });
+
+test('a picker in a lines table opens over it, not clipped inside it, and the remove button stays in view', async ({ page }, testInfo) => {
+  const id = await makeOrder(page, `INL-PICK-${testInfo.project.name.toUpperCase()}`, [{ description: 'Lamp', quantity: 1, unitPrice: '25' }]);
+  await page.goto(`/admin/order/${id}`);
+  const picker = row(page, 0).getByRole('combobox', { name: 'Product' });
+  await picker.click();
+  const option = page.getByRole('option').first();
+  await expect(option).toBeVisible();
+
+  // The list is outside the table's scrolling box, which gets no vertical scrollbar from it.
+  await expect(section(page).getByRole('listbox')).toHaveCount(0);
+  const table = section(page).locator('table').locator('..');
+  expect(await table.evaluate((box) => box.scrollHeight - box.clientHeight)).toBeLessThanOrEqual(1);
+  // The popup is wholly in the window, also with the row near its bottom (a long list scrolls inside it).
+  await expect(page.getByRole('listbox').locator('..')).toBeInViewport({ ratio: 1 });
+
+  // Without scrolling the table sideways, on phones too.
+  await expect(row(page, 0).getByRole('button', { name: /^Remove Lines row 1/ })).toBeInViewport({ ratio: 1 });
+  expect(await table.evaluate((box) => box.scrollLeft)).toBe(0);
+
+  const title = (await option.textContent())!.trim();
+  await option.click();
+  await expect(picker).toHaveValue(title);
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+});

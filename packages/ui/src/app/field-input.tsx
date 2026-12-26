@@ -12,6 +12,7 @@ import type { FormValue } from '@/lib/form-values';
 import { describeError } from '@/lib/api';
 import { useActionChoices } from '@/lib/queries';
 import { enumLabel, widgetOf } from '@/lib/widgets';
+import { cn } from '@/lib/utils';
 
 interface FieldInputProps {
   /** The resource being edited (relation pickers load their options through it). */
@@ -84,7 +85,8 @@ export function FieldInput({ resource, field, value, required, errors, constrain
     const checked = value === true;
     return (
       <div className="flex flex-col gap-1.5">
-        <div className="flex items-center gap-2">
+        {/* In a table cell: as tall as the inputs beside it, so the box is in line with them. */}
+        <div className={cn('flex items-center gap-2', hideLabel && 'min-h-9')}>
           {widget === 'switch' ? (
             <SwitchInput id={id} checked={checked} onChange={onChange} aria={aria} />
           ) : (

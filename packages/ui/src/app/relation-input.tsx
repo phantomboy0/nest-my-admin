@@ -1,5 +1,6 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { X } from 'lucide-react';
+import { Popover } from 'radix-ui';
 import type { FieldSchema, RelationRef } from '@nest-my-admin/core/contract';
 import { Input } from '@/components/ui/input';
 import { useT } from '@/i18n';
@@ -102,67 +103,82 @@ export function RelationInput({ id, resource, field, value, onChange, clearable,
           ))}
         </ul>
       )}
-      <div className="relative">
-        <Input
-          id={id}
-          role="combobox"
-          autoComplete="off"
-          aria-autocomplete="list"
-          aria-expanded={open}
-          aria-controls={listId}
-          aria-activedescendant={open && items[active] ? optionId(active) : undefined}
-          aria-invalid={invalid || undefined}
-          aria-describedby={describedBy}
-          className={cn(single && clearable && 'pe-8')}
-          placeholder={single ? single.title : t(multiple ? 'picker.typeToAdd' : 'picker.typeToSearch')}
-          value={open || text ? text : (single?.title ?? '')}
-          onChange={(event) => {
-            setText(event.target.value);
-            setOpen(true);
-          }}
-          onFocus={() => setOpen(true)}
-          onBlur={() => {
-            setOpen(false);
-            setText('');
-          }}
-          onKeyDown={onKeyDown}
-        />
-        {single && clearable && (
-          <button
-            type="button"
-            className="absolute inset-y-0 end-0 flex items-center px-2 text-muted-foreground hover:text-foreground"
-            aria-label={t('picker.clear', { name: field.label })}
-            onClick={() => onChange(null)}
-          >
-            <X className="size-4" />
-          </button>
-        )}
-      </div>
-      {open && (
-        <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-60 overflow-auto rounded-lg border bg-popover p-1 text-popover-foreground shadow-md">
-          <ul id={listId} role="listbox" aria-label={field.label}>
-            {items.map((item, index) => (
-              <li
-                key={String(item.id)}
-                id={optionId(index)}
-                role="option"
-                aria-selected={index === active}
-                className={cn('cursor-pointer rounded-md px-2 py-1.5 text-sm', index === active && 'bg-accent text-accent-foreground')}
-                onMouseDown={(event) => event.preventDefault()} // keep focus in the input so blur does not close first
-                onMouseEnter={() => setActive(index)}
-                onClick={() => choose(item)}
+      <Popover.Root open={open}>
+        <Popover.Anchor asChild>
+          <div className="relative">
+            <Input
+              id={id}
+              role="combobox"
+              autoComplete="off"
+              aria-autocomplete="list"
+              aria-expanded={open}
+              aria-controls={listId}
+              aria-activedescendant={open && items[active] ? optionId(active) : undefined}
+              aria-invalid={invalid || undefined}
+              aria-describedby={describedBy}
+              className={cn(single && clearable && 'pe-8')}
+              placeholder={single ? single.title : t(multiple ? 'picker.typeToAdd' : 'picker.typeToSearch')}
+              value={open || text ? text : (single?.title ?? '')}
+              onChange={(event) => {
+                setText(event.target.value);
+                setOpen(true);
+              }}
+              onFocus={() => setOpen(true)}
+              onBlur={() => {
+                setOpen(false);
+                setText('');
+              }}
+              onKeyDown={onKeyDown}
+            />
+            {single && clearable && (
+              <button
+                type="button"
+                className="absolute inset-y-0 end-0 flex items-center px-2 text-muted-foreground hover:text-foreground"
+                aria-label={t('picker.clear', { name: field.label })}
+                onClick={() => onChange(null)}
               >
-                {item.title}
-              </li>
-            ))}
-          </ul>
-          {items.length === 0 && (
-            <p className="px-2 py-1.5 text-sm text-muted-foreground">
-              {options.isError ? describeError(options.error) : t(options.isFetching || options.isPending ? 'picker.searching' : 'picker.noMatches')}
-            </p>
-          )}
-        </div>
-      )}
+                <X className="size-4" />
+              </button>
+            )}
+          </div>
+        </Popover.Anchor>
+        {/* In a portal: inside a scrolling box (an inline's table) the list would be cut off and give the box a scrollbar of its own. */}
+        <Popover.Portal>
+          <Popover.Content
+            role="presentation"
+            align="start"
+            sideOffset={4}
+            collisionPadding={8}
+            className="z-50 max-h-60 w-[var(--radix-popover-trigger-width)] overflow-auto rounded-lg border bg-popover p-1 text-popover-foreground shadow-md"
+            // A fixed most height, so near the bottom of the window the list opens upwards instead of shrinking to a row or two.
+            // The focus stays in the input, which alone opens and closes the list.
+            onOpenAutoFocus={(event) => event.preventDefault()}
+            onCloseAutoFocus={(event) => event.preventDefault()}
+            onMouseDown={(event) => event.preventDefault()}
+          >
+            <ul id={listId} role="listbox" aria-label={field.label}>
+              {items.map((item, index) => (
+                <li
+                  key={String(item.id)}
+                  id={optionId(index)}
+                  role="option"
+                  aria-selected={index === active}
+                  className={cn('cursor-pointer rounded-md px-2 py-1.5 text-sm', index === active && 'bg-accent text-accent-foreground')}
+                  onMouseEnter={() => setActive(index)}
+                  onClick={() => choose(item)}
+                >
+                  {item.title}
+                </li>
+              ))}
+            </ul>
+            {items.length === 0 && (
+              <p className="px-2 py-1.5 text-sm text-muted-foreground">
+                {options.isError ? describeError(options.error) : t(options.isFetching || options.isPending ? 'picker.searching' : 'picker.noMatches')}
+              </p>
+            )}
+          </Popover.Content>
+        </Popover.Portal>
+      </Popover.Root>
     </div>
   );
 }
