@@ -267,7 +267,8 @@ export function InlineSection({ inline, child, rows, onChange, readOnly, errors,
                   </th>
                 ))}
                 {showControls && (
-                  <th scope="col" className="px-3.5 py-2.5">
+                  // Stays in view while a wide table scrolls sideways (opaque: the cells pass under it).
+                  <th scope="col" className="sticky end-0 bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] px-3.5 py-2.5">
                     <span className="sr-only">{t('inline.rowActions')}</span>
                   </th>
                 )}
@@ -282,11 +283,11 @@ export function InlineSection({ inline, child, rows, onChange, readOnly, errors,
                     </td>
                   ))}
                   {fields.map((field) => (
-                    <td key={field.name} className={cn('px-3.5 py-2', field.widget === 'money' ? 'min-w-56' : field.type === 'relation' ? 'min-w-52' : 'min-w-36')}>
+                    <td key={field.name} className={cn('px-3.5 py-2', field.widget === 'money' ? 'min-w-56' : field.type === 'relation' ? 'min-w-52' : field.type !== 'boolean' && 'min-w-36')}>
                       {cell(row, field, true)}
                     </td>
                   ))}
-                  {showControls && <td className="px-3.5 py-2">{controls(row, index)}</td>}
+                  {showControls && <td className="sticky end-0 w-px bg-card px-3.5 py-2">{controls(row, index)}</td>}
                 </tr>
               ))}
             </tbody>
