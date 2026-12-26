@@ -209,6 +209,8 @@ export const fa: Messages = {
   'auth.title': 'ورود',
   'auth.username': 'نام کاربری',
   'auth.password': 'گذرواژه',
+  'auth.showPassword': 'نمایش گذرواژه',
+  'auth.hidePassword': 'پنهان کردن گذرواژه',
   'auth.signIn': 'ورود',
   'auth.signingIn': 'در حال ورود…',
   'auth.required': 'نام کاربری و گذرواژه را وارد کنید.',
