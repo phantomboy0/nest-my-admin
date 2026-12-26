@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
+import { CircleAlert, KeyRound, LoaderCircle, LockKeyhole, User } from 'lucide-react';
 import { LocaleSwitch, ThemeSwitch } from '@/app/preferences';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { IconInput, PasswordInput } from '@/components/ui/password-input';
 import { useLocale } from '@/i18n';
 import { ApiError, api } from '@/lib/api';
 import { runtimeConfig } from '@/lib/config';
@@ -82,36 +83,44 @@ export function LoginPage() {
 
   const logo = runtimeConfig.branding.logo;
   return (
-    <main className="flex min-h-dvh flex-col bg-muted/30">
+    <main className="relative isolate flex min-h-dvh flex-col overflow-hidden bg-background">
+      {/* A soft light in the admin's accent colour, behind the card. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(40rem_28rem_at_50%_42%,color-mix(in_oklab,var(--primary)_16%,transparent),transparent)]"
+      />
       <div className="flex justify-end gap-2 p-4">
         <LocaleSwitch />
         <ThemeSwitch />
       </div>
-      <div className="flex flex-1 items-start justify-center px-4 pt-[10vh]">
-        <form onSubmit={submit} noValidate className="flex w-full max-w-sm flex-col gap-4 rounded-xl border bg-background p-6 shadow-sm" aria-labelledby="login-title">
-          <div className="flex flex-col items-center gap-2 text-center">
-            <img src={logo ?? 'favicon.svg'} alt="" className="size-10 rounded-md object-contain" />
-            <p className="text-sm text-muted-foreground">{brandName(locale)}</p>
-            <h1 id="login-title" className="text-[22px] font-bold">
+      <div className="flex flex-1 items-center justify-center px-4 pt-4 pb-20">
+        <form onSubmit={submit} noValidate className="flex w-full max-w-[26rem] flex-col gap-5 rounded-2xl border bg-card p-6 shadow-xl shadow-black/5 sm:p-9 dark:shadow-black/40" aria-labelledby="login-title">
+          <div className="mb-1 flex flex-col items-center text-center">
+            <span className="mb-4 flex size-16 items-center justify-center rounded-2xl border bg-background shadow-sm">
+              <img src={logo ?? 'favicon.svg'} alt="" className="size-10 rounded-md object-contain" />
+            </span>
+            <h1 id="login-title" className="text-2xl font-bold">
               {t(step === 'otp' ? 'auth.otpTitle' : 'auth.title')}
             </h1>
+            <p className="mt-1 text-sm text-muted-foreground">{brandName(locale)}</p>
           </div>
           {error && (
-            <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              {error}
-            </p>
+            <div className="flex items-start gap-2 rounded-control border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
+              <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <p role="alert">{error}</p>
+            </div>
           )}
           {step === 'otp' ? (
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="login-otp">{t('auth.otp')}</Label>
-              <Input
+              <IconInput
+                icon={KeyRound}
                 id="login-otp"
                 autoComplete="one-time-code"
                 inputMode="text"
                 autoCapitalize="none"
                 spellCheck={false}
                 autoFocus
-                dir="ltr"
                 maxLength={40}
                 value={otp}
                 onChange={(event) => setOtp(event.target.value)}
@@ -125,15 +134,16 @@ export function LoginPage() {
             <>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="login-username">{t('auth.username')}</Label>
-                <Input id="login-username" autoComplete="username" autoCapitalize="none" spellCheck={false} autoFocus value={username} onChange={(event) => setUsername(event.target.value)} />
+                <IconInput icon={User} id="login-username" autoComplete="username" autoCapitalize="none" spellCheck={false} autoFocus value={username} onChange={(event) => setUsername(event.target.value)} />
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="login-password">{t('auth.password')}</Label>
-                <Input id="login-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+                <PasswordInput icon={LockKeyhole} id="login-password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
               </div>
             </>
           )}
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending} className="mt-1 h-11 text-sm">
+            {pending && <LoaderCircle className="motion-safe:animate-spin" aria-hidden />}
             {t(pending ? 'auth.signingIn' : step === 'otp' ? 'auth.verify' : 'auth.signIn')}
           </Button>
           {step === 'otp' && (

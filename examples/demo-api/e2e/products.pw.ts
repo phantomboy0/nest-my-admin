@@ -734,6 +734,20 @@ test.describe('signing in', () => {
   // A browser that has never signed in.
   test.use({ storageState: { cookies: [], origins: [] } });
 
+  test('the eye button shows the typed password and hides it again, without sending the form or taking the focus', async ({ page }) => {
+    await page.goto('/admin/login');
+    const password = page.getByLabel('Password');
+    await password.fill('not-the-password');
+    await expect(password).toHaveAttribute('type', 'password');
+    await page.getByRole('button', { name: 'Show password' }).click();
+    await expect(password).toHaveAttribute('type', 'text');
+    await expect(password).toHaveValue('not-the-password');
+    await expect(password).toBeFocused();
+    await page.getByRole('button', { name: 'Hide password' }).click();
+    await expect(password).toHaveAttribute('type', 'password');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });
+
   test('a wrong password shows the error; signing in continues to the page asked for; signing out closes the API (M3-1 Review Focus 1)', async ({ page }) => {
     await page.goto('/admin/product?search=lamp');
     await expect(page).toHaveURL(/\/admin\/login\?next=%2Fproduct%3Fsearch%3Dlamp$/);

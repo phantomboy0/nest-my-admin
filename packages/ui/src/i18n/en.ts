@@ -207,6 +207,8 @@ export const en = {
   'auth.title': 'Sign in',
   'auth.username': 'Username',
   'auth.password': 'Password',
+  'auth.showPassword': 'Show password',
+  'auth.hidePassword': 'Hide password',
   'auth.signIn': 'Sign in',
   'auth.signingIn': 'Signing in…',
   'auth.required': 'Enter your username and password.',
